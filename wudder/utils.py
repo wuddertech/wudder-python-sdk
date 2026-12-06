@@ -3,7 +3,7 @@
 
 import hashlib
 import json
-from eth_account import Account as EthereumAccount
+from digsig import EcdsaModes, EcdsaPrivateKey, ethereum
 from os import makedirs
 import time
 import requests
@@ -72,13 +72,14 @@ def cthash(content: Dict) -> str:
 
 
 def generate_private_key(password: str) -> dict:
-    private_key = EthereumAccount().create()
-    private_key_dict = private_key.encrypt(password)
+    private_key = EcdsaPrivateKey(mode=EcdsaModes.SECP256K1_KECCAK_256_ETHEREUM)
+    private_key_dict = ethereum.encrypt_keystore(private_key.private_bytes, password)
+    address = ethereum.private_key_to_address(private_key.private_bytes)
     try:
         makedirs('./private-keys')
     except FileExistsError:
         pass
-    with open(f'./private-keys/{private_key.address}.json',
+    with open(f'./private-keys/{address}.json',
               'w') as output_file:
         json.dump(private_key_dict, output_file)
     return private_key_dict

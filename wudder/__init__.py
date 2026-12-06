@@ -3,4 +3,4 @@
 
 from .wudder import *
 
-__version__ = '4.2610.0'
+__version__ = '4.2612.0'

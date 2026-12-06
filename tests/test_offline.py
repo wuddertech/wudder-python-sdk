@@ -16,7 +16,7 @@ from wudder.event import Event, EventTypes, Fragment
 
 
 def test_version():
-    assert __version__ == "4.2610.0"
+    assert __version__ == "4.2612.0"
 
 
 # ------------------------------------------------------------------ graphn
@@ -247,3 +247,18 @@ def test_event_fragments_property_returns_copies():
     copies = event.fragments
     assert copies is not event._fragments
     assert [f.dict for f in copies] == [f.dict for f in event._fragments]
+
+
+def test_generate_private_key_writes_a_v3_keystore(tmp_path, monkeypatch):
+    import json
+    from digsig import ethereum
+    from wudder import utils
+
+    monkeypatch.chdir(tmp_path)
+    keystore = utils.generate_private_key('k3y_p4ssw0rd')
+    private_key = ethereum.decrypt_keystore(keystore, 'k3y_p4ssw0rd')
+    address = ethereum.private_key_to_address(private_key)
+    assert keystore['address'] == address[2:]
+    assert keystore['version'] == 3 and keystore['crypto']['kdf'] == 'scrypt'
+    stored = json.loads((tmp_path / 'private-keys' / f'{address}.json').read_text())
+    assert stored == keystore
